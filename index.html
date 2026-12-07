@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trilha Staff Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study plan, calm but confident, a PDI to share with a manager
+   IDEA a trail map crossing three territories in order, each one fenced and named, with a summit at the end
+   PICTURE the trail drawn through three tinted zones (System Design, Dados, IA) and the summit zone, linked by paths that run between camps
+   COLOUR white ground; zones: teal for system design, blue for data, violet for AI, yellow for the summit; idea yellow #ffd23f marks focus and activities
+   TYPE Overpass 800 for titles, Overpass for text
+   LAYOUT laptop: title + progress across top, map 60% left, station sheet sticky right; below, one full-width band per territory. Phone: title, map, sheet, bands */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1322);--ink:light-dark(#13203a,#e8edf8);--soft:light-dark(#55627a,#a3adc2);--field:light-dark(#f1f3f8,#0a0f1c);--line:light-dark(#d3dae8,#26324d);--card:light-dark(#ffffff,#111a2e);--idea:#ffd23f;--ideaInk:#3a2c00;
+--sd:light-dark(#0b7a75,#3cc7bd);--zsd:light-dark(#dff2ef,#0f2a2c);
+--data:light-dark(#2160d0,#6aa0ff);--zdata:light-dark(#e2ebfd,#111f3c);
+--ai:light-dark(#6a3fe0,#a68bff);--zai:light-dark(#ece5ff,#1d1740);
+--cume:light-dark(#a87b00,#ffd23f);--zcume:light-dark(#fff2c2,#2a2410)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px)}
+h2{font-size:clamp(24px,2.6vw,32px)}
+h3{font-size:21px}
+p{margin:0}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px 48px;align-items:end}
+.lead{margin-top:14px;font-size:17px;color:var(--soft);max-width:62ch}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.stat b{display:block;font-size:clamp(26px,3vw,36px);font-weight:800;line-height:1.1;white-space:nowrap}
+.stat span{font-size:14px;color:var(--soft)}
+.meter{grid-column:1/-1;height:10px;border-radius:6px;background:var(--field);overflow:hidden;display:flex}
+.meter i{display:block;height:100%;transition:width .4s}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.chip{font:600 14px Overpass,sans-serif;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.chip .d{width:12px;height:12px;border-radius:50%;flex:none}
+.chip:focus-visible,button:focus-visible,.stop:focus-visible{outline:3px solid var(--idea);outline-offset:2px}
+.mapband{background:var(--field);padding-top:28px}
+.main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start}
+#map{position:relative}
+#map svg{display:block;width:100%}
+#map svg text{font-family:Overpass,sans-serif;paint-order:stroke;stroke-width:4px}
+.node{cursor:pointer}
+.node:focus{outline:none}
+.node:focus-visible .ring{stroke:var(--idea);stroke-width:5}
+.dim{opacity:.25}
+@keyframes pulse{0%{r:20;opacity:.8}100%{r:34;opacity:0}}
+.pulse{fill:none;stroke:var(--idea);stroke-width:3;animation:pulse 1.8s ease-out infinite}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none;opacity:.6}.meter i{transition:none}}
+.sheet{background:var(--card);border-radius:14px;padding:24px;border-top:6px solid var(--mc);box-shadow:0 1px 0 var(--line),0 10px 30px -18px rgba(19,32,58,.45);position:sticky;top:16px}
+.tag{display:flex;align-items:center;gap:6px 10px;font-size:14px;font-weight:600;color:var(--soft);flex-wrap:wrap}
+.tag .m{color:var(--mc);font-weight:800}
+.sheet h3{font-size:clamp(24px,2.4vw,30px);margin:10px 0 16px}
+.sheet h4{font-size:15px;font-weight:800;margin:18px 0 6px}
+.sheet ul{margin:0;padding-left:20px}
+.sheet li{margin:4px 0}
+.note{background:var(--idea);color:var(--ideaInk);border-radius:10px;padding:14px 16px;margin-top:8px}
+.note h4{margin:0 0 4px;color:var(--ideaInk)}
+.share{border-left:3px solid var(--line);padding-left:12px;color:var(--soft)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+.btn{font:600 15px Overpass,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.btn.main{background:var(--ink);color:var(--bg);border-color:var(--ink);flex:1}
+.btn.main.done{background:var(--sd);border-color:var(--sd);color:#fff}
+.btn:hover{border-color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+.terr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.6fr);gap:16px 40px;border-top:4px solid var(--mc);padding:22px 0 30px}
+.terr h3{font-size:24px;color:var(--mc)}
+.terr p{font-size:15px;color:var(--soft);margin-top:8px}
+.terr .meta{font-size:14px;font-weight:600;color:var(--ink);margin-top:10px}
+.stops{display:grid;grid-template-columns:repeat(auto-fill,minmax(15em,1fr));gap:0 24px;align-content:start}
+.stop{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 0;cursor:pointer}
+.stop .n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;border:2px solid var(--mc);color:var(--mc)}
+.stop.ok .n{background:var(--mc);color:#fff}
+.stop b{display:block;font-size:15px;line-height:1.3}
+.stop small{font-size:13px;color:var(--soft)}
+.stop:hover b{text-decoration:underline}
+.refs{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px 32px;margin-top:16px;font-size:15px}
+.refs div{border-top:1px solid var(--line);padding-top:8px}
+.refs span{color:var(--soft);display:block;font-size:14px}
+footer{font-size:14px;color:var(--soft)}
+.links{margin-top:14px;font-size:15px}
+.links a,.repo{color:var(--data);font-weight:600;overflow-wrap:anywhere}
+.ed{margin-top:10px}
+.ed label{display:block;font-size:14px;color:var(--soft);margin-bottom:4px}
+.ed .row{display:flex;gap:8px;flex-wrap:wrap}
+.ed input{flex:1 1 14em;font:16px Overpass,sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.ed input:focus-visible{outline:3px solid var(--idea);outline-offset:1px}
+.who{grid-column:1/-1;font-size:14px;color:var(--soft)}
+.when{font-weight:700;color:var(--sd)}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}.sheet{position:static}}
+@media(max-width:600px){.top{grid-template-columns:minmax(0,1fr)}.terr{grid-template-columns:minmax(0,1fr)}.sheet{padding:18px}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap top">
+    <div>
+      <h1>Trilha Staff: system design, dados e engenharia de IA</h1>
+      <p class="lead">Um PDI em três territórios percorridos em ordem, e um cume: 20 estações em cerca de 49 semanas, com 6 horas de estudo por semana. Cada estação tem um caminho para estudar e uma atividade que prova o aprendizado. Os dois primeiros territórios preparam a base que o sistema de IA vai usar.</p>
+      <div class="links" id="links"></div>
+    </div>
+    <div class="stats" aria-live="polite">
+      <div class="stat"><b id="kDone">0/20</b><span>estações concluídas</span></div>
+      <div class="stat"><b id="kWeeks">49</b><span>semanas restantes</span></div>
+      <div class="stat"><b id="kNext">1</b><span>próxima estação</span></div>
+      <div class="meter" id="bar" title="Progresso por território"></div>
+      <p class="who" id="who">Carregando progresso…</p>
+    </div>
+  </div>
+  <div class="wrap chips" id="chips" role="group" aria-label="Destacar território"></div>
+</header>
+
+<section class="band mapband" aria-label="Mapa da trilha">
+  <div class="wrap main">
+    <div id="map"><svg id="svg" role="img" aria-label="Mapa com três territórios e o cume, 20 estações no total"></svg></div>
+    <article class="sheet" id="sheet" aria-live="polite"></article>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="hRoute">
+  <div class="wrap">
+    <h2 id="hRoute">O roteiro completo, território por território</h2>
+    <p class="lead">Só avance para o próximo território quando as atividades consolidadoras do atual estiverem entregues: elas são a base das seguintes.</p>
+    <div id="terrs" style="margin-top:24px"></div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="hRefs" style="padding-top:0">
+  <div class="wrap">
+    <h2 id="hRefs">Bibliografia de base</h2>
+    <div class="refs">
+      <div>Designing Data-Intensive Applications<span>Martin Kleppmann · estações 2, 3</span></div>
+      <div>System Design Interview, vol. 1 e 2<span>Alex Xu · estações 1, 8</span></div>
+      <div>The DynamoDB Book<span>Alex DeBrie · estação 5</span></div>
+      <div>Database Internals<span>Alex Petrov · estação 7</span></div>
+      <div>Papers: Dynamo, DynamoDB, Bigtable, Memcache at Facebook<span>estações 7, 9</span></div>
+      <div>AI Engineering<span>Chip Huyen · estações 10, 13, 14</span></div>
+      <div>The Staff Engineer's Path<span>Tanya Reilly · estações 1, 19</span></div>
+      <div>Staff Engineer<span>Will Larson · estação 19</span></div>
+    </div>
+  </div>
+</section>
+
+<footer class="band" style="padding-top:0"><div class="wrap">O progresso e os repositórios são mantidos pelo autor da trilha. Atalho: use as setas ← → para andar entre estações.</div></footer>
+
+<script>
+{
+const M={
+ sd:{n:'System Design',k:1,d:'Pensar como Staff: requisitos, trade-offs, dados distribuídos, eventos e confiabilidade.'},
+ data:{n:'Dados: persistência e cache',k:2,d:'Primeiro persistência NoSQL (DynamoDB, Cassandra, internals), depois cache do básico à escala.'},
+ ai:{n:'Engenharia de IA',k:3,d:'O maior gap: de LLMs e APIs a RAG, evals, agentes, cache para IA, operação e segurança.'},
+ cume:{n:'Cume Staff',k:4,d:'Liderar a decisão e entregar o capstone que junta os três territórios.'}};
+const MK=Object.keys(M);
+const S=[
+ {m:'sd',w:2,s:'Design como Staff',n:'Mentalidade Staff em system design',p:['Roteiro: requisitos, estimativas, API, dados, escala e trade-offs','Números de referência: latências, throughput e custo','System Design Interview vol. 1 (Alex Xu), cap. 1 a 3','The Staff Engineer\'s Path (Tanya Reilly), parte 1'],a:'Escreva um design doc de duas páginas para um encurtador de URL com 100 milhões de acessos por dia, com estimativa de capacidade e três trade-offs explícitos.',h:'Peça revisão a um par sênior e registre os comentários no doc.'},
+ {m:'sd',w:3,s:'Dados distribuídos',n:'Replicação, particionamento e consistência',p:['Líder e seguidores, multi-líder, leaderless; atraso de replicação','Particionamento por intervalo e por hash; rebalanceamento','Linearizabilidade, consistência causal e eventual; CAP e PACELC','Designing Data-Intensive Applications (Kleppmann), cap. 5 a 9'],a:'Monte uma tabela comparando três bancos que você usa (ex.: Postgres, Redis, DynamoDB) por replicação, consistência e modos de falha conhecidos.',h:'Publique a tabela no wiki do time.'},
+ {m:'sd',w:2,s:'Eventos e streams',n:'Sistemas orientados a eventos',p:['Kafka e Kinesis: partições, consumer groups, ordenação','Outbox, CDC (Debezium, DynamoDB Streams), idempotência','At-least-once e exactly-once na prática','Designing Data-Intensive Applications, cap. 11'],a:'Implemente o padrão outbox com CDC propagando eventos de pedidos para um serviço consumidor, com reprocessamento idempotente comprovado por teste.',h:'Revise o desenho do fluxo com o time de plataforma.'},
+ {m:'sd',w:2,s:'Confiabilidade',n:'Confiabilidade em escala',p:['SLI, SLO e error budget','Backpressure, load shedding, circuit breaker, bulkheads','Retries com jitter, timeouts em cascata, degradação graciosa','Site Reliability Engineering (Google); blog de Marc Brooker'],a:'Rode um game day num serviço seu: derrube uma dependência externa, o cache e uma réplica do banco; documente o que degradou e o que quebrou.',h:'Publique o postmortem sem culpados.'},
+ {m:'data',w:3,s:'DynamoDB',n:'Modelagem no DynamoDB',p:['Partition key, sort key, LSI e GSI; on-demand vs provisionado','Single-table design guiado por access patterns','Transações, escritas condicionais, TTL e Streams','The DynamoDB Book (Alex DeBrie); talks de Rick Houlihan no re:Invent'],a:'Modele um e-commerce (clientes, pedidos, itens, status) em single-table: liste 10 access patterns e prove cada um com uma query no DynamoDB Local.',h:'Conduza uma sessão de modelagem ao vivo com o time.'},
+ {m:'data',w:3,s:'Cassandra',n:'Cassandra e o modelo wide-column',p:['Anel, gossip, replication factor e coordenador','Write path: commit log, memtable, SSTable; compaction STCS, LCS, TWCS','Consistência ajustável: ONE, QUORUM, LOCAL_QUORUM; read repair','Modelagem query-first, partições grandes e tombstones'],a:'Suba um cluster de três nós em Docker, modele uma timeline de eventos, derrube um nó e compare o comportamento com QUORUM e ONE.',h:'Registre um ADR: quando você escolheria Cassandra em vez de DynamoDB.'},
+ {m:'data',w:3,s:'Papers NoSQL',n:'Internals e papers clássicos',p:['Dynamo (2007): quorum, vector clocks, hinted handoff, Merkle trees','Amazon DynamoDB (USENIX ATC 2022): o que mudou desde o Dynamo','Bigtable (2006) e Cassandra (2009)','Database Internals (Alex Petrov), parte 2'],a:'Implemente um key-value store de brinquedo com consistent hashing, N, R e W configuráveis e hinted handoff.',h:'Conduza um paper club de 45 minutos sobre o paper do DynamoDB.'},
+ {m:'data',w:2,s:'Padrões de cache',n:'Fundamentos de cache',p:['Cache-aside, read-through, write-through, write-behind','TTL e eviction: LRU, LFU, ARC','Onde cachear: cliente, CDN, gateway, aplicação, banco','Documentação do Redis sobre eviction e expiração'],a:'Adicione cache-aside a um endpoint lento, meça hit ratio e latência p50/p99 antes e depois, e documente a estratégia de invalidação.',h:'Mostre o gráfico de latência antes e depois na guilda.'},
+ {m:'data',w:2,s:'Cache em escala',n:'Cache distribuído em escala',p:['Consistent hashing, réplicas, Redis Cluster e Sentinel','Hot keys, cache stampede, thundering herd, cache penetration','Request coalescing, jitter de TTL, expiração antecipada probabilística, leases','Paper "Scaling Memcache at Facebook" (NSDI 2013)'],a:'Provoque um cache stampede com teste de carga (k6 ou Locust) e corrija com lease ou expiração antecipada; registre os números antes e depois.',h:'Post interno: como o cache derrubou e depois salvou o banco.'},
+ {m:'ai',w:2,s:'Como LLMs funcionam',n:'Fundamentos de LLMs',p:['Tokenização, embeddings, atenção e transformer em nível conceitual','Sampling (temperature, top-p), janela de contexto, alucinação','Vídeo "Let\'s build GPT", de Andrej Karpathy','AI Engineering (Chip Huyen), cap. 1 e 2'],a:'Crie um notebook que tokeniza textos, compara custo por token entre dois modelos e mostra o efeito de temperature em 20 execuções do mesmo prompt.',h:'Explique ao time em 5 minutos por que o mesmo prompt gera respostas diferentes.'},
+ {m:'ai',w:2,s:'APIs de LLM',n:'LLMs em produção via API',p:['Saída estruturada com JSON schema, tool calling e streaming','Retries, timeouts, rate limits e idempotência em chamadas a modelos','Context engineering: instruções, exemplos, delimitação','Documentação oficial do provedor escolhido'],a:'Construa um serviço que extrai dados estruturados de tickets reais, com schema validado, retry com backoff e métricas de latência e custo por chamada.',h:'Demo de 10 minutos focada nos erros que você encontrou.'},
+ {m:'ai',w:2,s:'Busca vetorial',n:'Embeddings e busca vetorial',p:['Embeddings, similaridade de cosseno, dimensionalidade','Índices ANN: HNSW, IVF, quantização; recall contra latência','pgvector, OpenSearch e bancos vetoriais dedicados','Busca híbrida: BM25 com vetorial e reciprocal rank fusion'],a:'Indexe 10 mil documentos e compare busca lexical, vetorial e híbrida em 30 perguntas, medindo recall@5 e latência.',h:'Compartilhe o benchmark como notebook reprodutível.'},
+ {m:'ai',w:3,s:'RAG',n:'RAG em produção',p:['Ingestão, chunking, metadados, retrieval, reranking, geração','Citação de fontes e atualização incremental do índice (reuse o CDC da estação 3)','Falhas comuns: chunks ruins, contexto demais, documentos velhos','AI Engineering, capítulo de RAG; artigo "Contextual Retrieval" da Anthropic'],a:'Construa um assistente de perguntas sobre a documentação do seu time, com citações e reranking, sobre o índice da estação 12.',h:'Libere para cinco colegas e colete as perguntas que falharam.'},
+ {m:'ai',w:2,s:'Evals',n:'Evals de sistemas com LLM',p:['Golden dataset; métricas de retrieval e de resposta','LLM-as-judge, seus vieses e avaliação humana','Evals de regressão no CI; comparar prompts e modelos','Artigos de Hamel Husain sobre evals; AI Engineering, cap. 3 e 4'],a:'Crie 50 casos de teste para o assistente da estação 13 e rode os evals no CI a cada mudança de prompt ou modelo.',h:'Publique o painel de qualidade para o time.'},
+ {m:'ai',w:3,s:'Agentes',n:'Agentes e uso de ferramentas',p:['Workflows contra agentes; loops, planejamento e memória','Model Context Protocol (MCP) e desenho de boas ferramentas','Limites: custo, loops sem fim, observabilidade, humano no loop','Artigo "Building effective agents" da Anthropic'],a:'Construa um agente que consulta a tabela DynamoDB da estação 5 e a busca vetorial por ferramentas, com limite de passos e trace de cada chamada.',h:'Apresente ao time quando não usar um agente.'},
+ {m:'ai',w:2,s:'Cache para IA',n:'Cache em sistemas de IA',p:['Prompt caching do provedor: prefixos estáveis, custo e latência','Cache semântico: limiar de similaridade, falsos positivos, invalidação','KV cache na inferência e o custo de contexto longo','Cache de embeddings e de resultados de retrieval no Redis da estação 9'],a:'Adicione prompt caching e cache semântico ao assistente; meça economia de custo, latência e a taxa de respostas erradas vindas do cache.',h:'One-pager com custo antes e depois.'},
+ {m:'ai',w:2,s:'LLMOps',n:'LLMOps: custo, latência e observabilidade',p:['Tracing de prompts, tokens e custo por requisição','Roteamento de modelos, fallbacks, batching, limites por tenant','Self-hosting contra API: vLLM, quantização, throughput','Designing Machine Learning Systems (Chip Huyen), deploy e monitoramento'],a:'Defina SLOs (latência p95, custo por pergunta, taxa de falha) para o assistente, implemente roteamento entre um modelo pequeno e um grande e repita o game day da estação 4 derrubando o provedor de LLM.',h:'Apresente o custo mensal projetado à liderança.'},
+ {m:'ai',w:2,s:'Guardrails',n:'Segurança e guardrails',p:['Prompt injection direta e indireta; exfiltração por ferramentas','OWASP Top 10 for LLM Applications','PII, permissões por documento no RAG, auditoria','Red teaming e validação de saída'],a:'Faça um red team do assistente com 20 ataques, corrija os três mais graves e transforme-os em casos de eval.',h:'Compartilhe o relatório com o time de segurança.'},
+ {m:'cume',w:3,s:'Influência Staff',n:'Influência técnica de Staff',p:['Design docs, RFCs e ADRs que levam a decisões','Estratégia técnica com horizonte de 12 a 18 meses','Mentoria, sponsorship e alinhamento entre times','Staff Engineer (Will Larson); The Staff Engineer\'s Path'],a:'Escreva um RFC propondo a plataforma de IA da sua área (dados, cache, evals, guardrails) e conduza a revisão com dois times.',h:'Apresente no fórum de arquitetura.'},
+ {m:'cume',w:4,s:'Capstone',n:'Cume: capstone Staff',p:['Integrar RAG, agente, DynamoDB ou Cassandra, cache semântico, evals e SLOs','Revisar decisões com ADRs e números reais','Montar a narrativa de impacto para o PDI'],a:'Entregue o sistema completo em produção ou piloto, com design doc final, painel de métricas e um tech talk de 30 minutos.',h:'Publique o tech talk e use-o como evidência no ciclo de avaliação.'}];
+let wk=1;S.forEach((x,i)=>{x.i=i;x.from=wk;wk+=x.w;x.to=wk-1});
+const G=MK.map(k=>{const xs=S.filter(x=>x.m===k);return{k,xs,from:xs[0].from,to:xs[xs.length-1].to}});
+const mc=k=>`var(--${k})`,zc=k=>`var(--z${k})`;
+const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+S.forEach(x=>{x.key=slug(x.s)});
+let st={done:{},repos:{},perfil:''},owner=false,ref=null,live=false,local=false,done=new Set(),sel=0,filt=null;
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const okUrl=u=>typeof u==='string'&&u.length<400&&/^https:\/\/[^\s]+$/.test(u);
+const pretty=u=>u.replace(/^https:\/\//,'').replace(/\/$/,'');
+const today=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const fmt=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(typeof d==='string'?d:'');return m?`${m[3]}/${m[2]}/${m[1]}`:''};
+const obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
+function apply(d){d=obj(d);st={done:{...obj(d.done)},repos:{...obj(d.repos)},perfil:typeof d.perfil==='string'?d.perfil:''};done=new Set(S.filter(x=>st.done[x.key]).map(x=>x.i));refresh()}
+let queue=Promise.resolve();
+function write(n){if(!owner)return;apply(n);if(local){try{localStorage.setItem('trilha-rascunho',JSON.stringify(st))}catch(e){}renderExport();return}if(!ref)return;const body=JSON.parse(JSON.stringify(st));queue=queue.then(()=>ref.set(body)).catch(e=>setWho('Não foi possível salvar ('+((e&&e.code)||'erro')+'). Recarregue a página e tente de novo.'))}
+const whoEl=document.getElementById('who');
+const setWho=t=>{whoEl.textContent=t};
+const baseWho=()=>setWho(local?'Modo edição local: as mudanças ficam neste navegador. Para publicar, copie o JSON abaixo para progresso.json e faça commit.':ref===null&&!live&&loaded?'Progresso mantido pelo autor da trilha.':owner?'Você é o autor: só você altera o progresso e os repositórios.':live?'Progresso mantido pelo autor da trilha, atualizado ao vivo.':'Entre no claude.ai para ver o progresso ao vivo.');
+const nextIdx=()=>{const i=S.findIndex(x=>!done.has(x.i));return i<0?null:i};
+
+const chips=document.getElementById('chips');
+chips.innerHTML=`<button class="chip" data-t="" aria-pressed="true">Todos os territórios</button>`+G.map(g=>`<button class="chip" data-t="${g.k}" aria-pressed="false"><span class="d" style="background:${mc(g.k)}"></span>${M[g.k].n} · ${g.xs.length}</button>`).join('');
+chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;filt=b.dataset.t||null;for(const c of chips.children)c.setAttribute('aria-pressed',String((c.dataset.t||null)===filt));draw(true)});
+
+// rounded polyline through points
+const round=(pts,r)=>{let d=`M${pts[0].x},${pts[0].y}`;for(let i=1;i<pts.length-1;i++){const a=pts[i-1],b=pts[i],c=pts[i+1];const l1=Math.hypot(b.x-a.x,b.y-a.y),l2=Math.hypot(c.x-b.x,c.y-b.y),k=Math.min(r,l1/2,l2/2);d+=` L${b.x-(b.x-a.x)/l1*k},${b.y-(b.y-a.y)/l1*k} Q${b.x},${b.y} ${b.x+(c.x-b.x)/l2*k},${b.y+(c.y-b.y)/l2*k}`}const z=pts[pts.length-1];return d+` L${z.x},${z.y}`};
+
+const svg=document.getElementById('svg'),map=document.getElementById('map');
+let lastW=0;
+function draw(force){
+  const W=map.clientWidth;if(!W||(!force&&W===lastW))return;lastW=W;
+  const cols=W>=640?5:W>=440?4:2,narrow=W<520;
+  const zx=26,px=cols===2?84:80,rowH=cols===2?118:124,head=narrow?62:50,gapZ=44,mL=10,mR=W-10;
+  const P=[],Z=[],exitDir=[];let y=14;
+  G.forEach(g=>{const n=g.xs.length,c=Math.min(cols,n),rows=Math.ceil(n/c),gap=c>1?(W-2*px)/(c-1):0;
+    const top=y,y0=top+head+26;
+    g.xs.forEach((x,j)=>{const r=Math.floor(j/c),cc=r%2?c-1-j%c:j%c;P[x.i]={x:c>1?px+cc*gap:W/2,y:y0+r*rowH,r}});
+    const bottom=y0+(rows-1)*rowH+70;Z.push({g,top,bottom});exitDir.push((rows-1)%2?-1:1);y=bottom+gapZ});
+  const H=y-gapZ+14;
+  let rnd=7;const R=()=>(rnd=rnd*16807%2147483647)/2147483647;
+  let topo='';for(let k=0;k<9;k++){const y0=R()*H;let d=`M-20,${y0}`;for(let x=0;x<=W+40;x+=W/4)d+=` Q${x+W/8},${y0+(R()-.5)*90} ${x+W/4},${y0+(R()-.5)*40}`;topo+=`<path d="${d}" fill="none" stroke="var(--line)" stroke-opacity=".7" stroke-width="1.2"/>`}
+  const zones=Z.map((z,k)=>{const g=z.g,m=M[g.k],dim=filt&&g.k!==filt,dn=g.xs.filter(x=>done.has(x.i)).length;
+    const meta=`semanas ${g.from}–${g.to} · ${dn}/${g.xs.length} concluídas`;
+    return`<g class="${dim?'dim':''}"><rect x="${zx}" y="${z.top}" width="${W-2*zx}" height="${z.bottom-z.top}" rx="18" style="fill:${zc(g.k)};stroke:${mc(g.k)};stroke-opacity:.45" stroke-width="1.5"/>
+    <rect x="${zx}" y="${z.top}" width="${W-2*zx}" height="8" rx="4" style="fill:${mc(g.k)}"/>
+    <text x="${zx+20}" y="${z.top+36}" font-size="${narrow?17:19}" font-weight="800" style="fill:${mc(g.k)};stroke:${zc(g.k)}">${k<3?`Território ${m.k}: `:''}${m.n}</text>
+    <text x="${narrow?zx+20:W-zx-20}" y="${narrow?z.top+56:z.top+36}" text-anchor="${narrow?'start':'end'}" font-size="13" font-weight="600" style="fill:var(--soft);stroke:${zc(g.k)}">${meta}</text></g>`}).join('');
+  let path='';
+  for(let i=1;i<S.length;i++){const a=P[i-1],b=P[i],ok=done.has(i-1)&&done.has(i);let d;
+    if(S[i].m!==S[i-1].m){const k=MK.indexOf(S[i-1].m),gy=(Z[k].bottom+Z[k+1].top)/2,side=exitDir[k]>0?mR:mL;
+      const pts=[a,{x:side,y:a.y},{x:side,y:gy}];if(side===mR)pts.push({x:mL,y:gy});pts.push({x:mL,y:b.y},b);d=round(pts,16)}
+    else if(a.y===b.y){const m=(a.x+b.x)/2,o=i%2?12:-12;d=`M${a.x},${a.y} C${(a.x+m)/2},${a.y+o} ${(m+b.x)/2},${b.y-o} ${b.x},${b.y}`}
+    else{const ox=a.x+(a.x>W/2?1:-1)*50;d=`M${a.x},${a.y} C${ox},${a.y} ${ox},${b.y} ${b.x},${b.y}`}
+    path+=`<path d="${d}" fill="none" stroke="${ok?'var(--ink)':'var(--soft)'}" stroke-width="${ok?5:3}" stroke-linecap="round" ${ok?'':'stroke-dasharray="2 9"'}/>`}
+  const nx=nextIdx();
+  const lab=(s,x,y,bg)=>{const w=s.split(' ');let a=[],b=[];w.forEach(t=>((a.join(' ')+' '+t).length<=14&&!b.length?a:b).push(t));return`<text x="${x}" y="${y}" text-anchor="middle" font-size="14" font-weight="600" style="fill:var(--ink);stroke:${bg}">${a.join(' ')}${b.length?`<tspan x="${x}" dy="17">${b.join(' ')}</tspan>`:''}</text>`};
+  const nodes=S.map((x,i)=>{const p=P[i],ok=done.has(i),c=mc(x.m),bg=zc(x.m),last=i===S.length-1,dim=filt&&x.m!==filt;
+    const flag=last?`<path d="M${p.x+14},${p.y-12} v-34" stroke="var(--ink)" stroke-width="3"/><path d="M${p.x+14},${p.y-46} l26,8 l-26,9z" fill="var(--idea)" stroke="var(--ink)" stroke-width="1.5"/>`:'';
+    return`<g class="node${dim?' dim':''}" data-i="${i}" tabindex="0" role="button" aria-label="Estação ${i+1}: ${x.n}${ok?', concluída':''}">${flag}${i===nx?`<circle class="pulse" cx="${p.x}" cy="${p.y}" r="20"/>`:''}${i===sel?`<circle cx="${p.x}" cy="${p.y}" r="27" fill="var(--idea)"/>`:''}<circle class="ring" cx="${p.x}" cy="${p.y}" r="18" style="fill:${ok?c:'var(--card)'};stroke:${c}" stroke-width="3"/><text x="${p.x}" y="${p.y+5}" text-anchor="middle" font-size="15" font-weight="800" style="fill:${ok?'#fff':c};stroke:none">${ok?'✓':i+1}</text>${lab(x.s,p.x,p.y+46,bg)}</g>`}).join('');
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);
+  svg.innerHTML=topo+zones+path+nodes;
+}
+const ro=new ResizeObserver(()=>draw());ro.observe(map);
+svg.addEventListener('click',e=>{const g=e.target.closest('.node');if(g)pick(+g.dataset.i,true)});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.node');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(+g.dataset.i,true)}});
+
+const sheet=document.getElementById('sheet');
+function renderSheet(){
+  const x=S[sel],ok=done.has(sel),m=M[x.m],repo=okUrl(st.repos[x.key])?st.repos[x.key]:'',when=fmt(st.done[x.key]);
+  sheet.style.setProperty('--mc',mc(x.m));
+  sheet.innerHTML=`<div class="tag"><span class="m">${x.m==='cume'?'':`Território ${m.k} · `}${m.n}</span><span>Estação ${sel+1} de ${S.length}</span><span>semanas ${x.from}–${x.to}</span></div>
+  <h3>${x.n}</h3>
+  <h4>Caminho</h4><ul>${x.p.map(t=>`<li>${t}</li>`).join('')}</ul>
+  <div class="note"><h4>Atividade consolidadora</h4><p>${x.a}</p></div>
+  <h4>Compartilhe</h4><p class="share">${x.h}</p>
+  ${repo||owner?`<h4>Repositório</h4>${repo?`<p><a class="repo" href="${esc(repo)}" target="_blank" rel="noopener">${esc(pretty(repo))}</a></p>`:'<p class="share">Nenhum repositório publicado ainda.</p>'}`:''}
+  ${owner?`<form class="ed" id="repoF"><label for="repoIn">Link público do repositório desta estação</label><div class="row"><input id="repoIn" type="url" inputmode="url" placeholder="https://github.com/usuario/repositorio" value="${esc(repo)}"><button class="btn">Salvar</button></div></form>`:''}
+  <div class="acts"><button class="btn" id="prev" ${sel===0?'disabled':''} aria-label="Estação anterior">←</button>${owner?`<button class="btn main${ok?' done':''}" id="tog">${ok?'Concluída ✓ (desfazer)':'Marcar como concluída'}</button>`:`<span class="btn main${ok?' done':''}" style="display:grid;place-items:center;cursor:default">${ok?'Concluída'+(when?' em '+when:''):'Ainda não concluída'}</span>`}<button class="btn" id="next" ${sel===S.length-1?'disabled':''} aria-label="Próxima estação">→</button></div>`;
+  const tog=sheet.querySelector('#tog');
+  if(tog)tog.onclick=()=>{const n=structuredClone(st);if(n.done[x.key])delete n.done[x.key];else n.done[x.key]=today();write(n)};
+  const f=sheet.querySelector('#repoF');
+  if(f)f.onsubmit=e=>{e.preventDefault();const inp=f.querySelector('input'),v=inp.value.trim();if(v&&!okUrl(v)){inp.setCustomValidity('Use um link que comece com https://');inp.reportValidity();return}inp.setCustomValidity('');const n=structuredClone(st);if(v)n.repos[x.key]=v;else delete n.repos[x.key];write(n)};
+  sheet.querySelector('#prev').onclick=()=>pick(sel-1,true);
+  sheet.querySelector('#next').onclick=()=>pick(sel+1,true);
+}
+const terrs=document.getElementById('terrs');
+function renderTerrs(){
+  terrs.innerHTML=G.map(g=>{const m=M[g.k],dn=g.xs.filter(x=>done.has(x.i)).length;return`<div class="terr" style="--mc:${mc(g.k)}"><div><h3>${g.k==='cume'?'':`Território ${m.k}: `}${m.n}</h3><p>${m.d}</p><div class="meta">Semanas ${g.from}–${g.to} · ${g.to-g.from+1} semanas · ${dn}/${g.xs.length} concluídas</div></div><div class="stops">${g.xs.map(x=>`<button class="stop${done.has(x.i)?' ok':''}" data-i="${x.i}"><span class="n">${done.has(x.i)?'✓':x.i+1}</span><span><b>${x.n}</b><small>${x.w} semanas · semanas ${x.from}–${x.to}${okUrl(st.repos[x.key])?' · com repositório':''}</small></span></button>`).join('')}</div></div>`}).join('');
+}
+terrs.addEventListener('click',e=>{const b=e.target.closest('.stop');if(b){pick(+b.dataset.i,true);map.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}});
+function stats(){
+  const n=done.size,nx=nextIdx(),left=S.filter(x=>!done.has(x.i)).reduce((a,x)=>a+x.w,0);
+  document.getElementById('kDone').textContent=`${n}/${S.length}`;
+  document.getElementById('kWeeks').textContent=left;
+  document.getElementById('kNext').textContent=nx===null?'Cume!':nx+1;
+  document.getElementById('bar').innerHTML=G.map(g=>`<i style="background:${mc(g.k)};width:${g.xs.filter(x=>done.has(x.i)).length/S.length*100}%"></i>`).join('');
+}
+let loaded=false;
+const exp=document.createElement('div');exp.className='who';whoEl.after(exp);
+function renderExport(){
+  if(!local){exp.innerHTML='';return}
+  exp.innerHTML=`<div class="acts" style="margin-top:6px"><button class="btn" id="cp">Copiar progresso.json</button><button class="btn" id="rs">Descartar rascunho</button></div><details><summary>Ver JSON</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px">${esc(JSON.stringify(st,null,2))}</pre></details>`;
+  exp.querySelector('#cp').onclick=async e=>{try{await navigator.clipboard.writeText(JSON.stringify(st,null,2)+'\n');e.target.textContent='Copiado ✓'}catch(err){e.target.textContent='Não deu para copiar: use "Ver JSON"'}};
+  exp.querySelector('#rs').onclick=async()=>{try{localStorage.removeItem('trilha-rascunho')}catch(e){}apply(await loadFile());renderExport()};
+}
+async function loadFile(){try{const r=await fetch('progresso.json',{cache:'no-store'});if(r.ok)return await r.json()}catch(e){}return null}
+const linksEl=document.getElementById('links');
+function renderLinks(){
+  const p=okUrl(st.perfil)?st.perfil:'',n=S.filter(x=>okUrl(st.repos[x.key])).length;
+  linksEl.innerHTML=(p?`Repositórios de estudo: <a href="${esc(p)}" target="_blank" rel="noopener">${esc(pretty(p))}</a>`:'')+(n?`${p?' · ':''}${n} ${n===1?'estação tem':'estações têm'} repositório próprio`:'')+
+  (owner?`<form class="ed" id="perfF"><label for="perfIn">Link público com todos os seus repositórios de estudo (perfil ou organização no GitHub)</label><div class="row"><input id="perfIn" type="url" inputmode="url" placeholder="https://github.com/usuario" value="${esc(p)}"><button class="btn">Salvar</button></div></form>`:'');
+  const f=document.getElementById('perfF');
+  if(f)f.onsubmit=e=>{e.preventDefault();const inp=f.querySelector('input'),v=inp.value.trim();if(v&&!okUrl(v)){inp.setCustomValidity('Use um link que comece com https://');inp.reportValidity();return}inp.setCustomValidity('');write({...structuredClone(st),perfil:v})};
+}
+function refresh(){renderSheet();renderTerrs();renderLinks();stats();draw(true)}
+function pick(i,hash){if(i<0||i>=S.length)return;sel=i;if(hash)history.replaceState(null,'',`#estacao-${i+1}`);refresh()}
+const fromHash=()=>{const m=location.hash.match(/^#estacao-(\d+)$/);return m?Math.min(Math.max(+m[1]-1,0),S.length-1):null};
+window.addEventListener('hashchange',()=>{const h=fromHash();if(h!==null)pick(h)});
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowRight')pick(sel+1,true);if(e.key==='ArrowLeft')pick(sel-1,true)});
+const h0=fromHash();sel=h0!==null?h0:0;
+refresh();
+(async()=>{
+  const c=window.claude;
+  if(!c||!c.use){
+    // fora do claude.ai (ex.: GitHub Pages): lê progresso.json; ?editar abre o modo de edição local
+    let d=await loadFile();loaded=true;
+    if(new URLSearchParams(location.search).has('editar')){owner=true;local=true;try{const r=localStorage.getItem('trilha-rascunho');if(r)d=JSON.parse(r)}catch(e){}}
+    apply(d);baseWho();renderExport();
+    if(h0===null){const n=nextIdx();sel=n??S.length-1;refresh()}
+    return}
+  const [db,user]=await Promise.all([c.use('db'),c.use('user')]);
+  owner=(await user?.isOwner())??false;
+  if(!db){baseWho();refresh();return}
+  ref=db.doc('trilha/estado');live=true;baseWho();refresh();
+  let first=true;
+  const t=setTimeout(()=>setWho('O progresso ainda não carregou; o que aparece pode estar desatualizado.'),10000);
+  ref.onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(t);baseWho()}apply(s.exists?s.data():null);if(first&&h0===null){first=false;const n=nextIdx();sel=n??S.length-1;refresh()}},
+    e=>{clearTimeout(t);setWho('Não foi possível carregar o progresso agora.')});
+})();
+}
+</script>
+</body>
+</html>
