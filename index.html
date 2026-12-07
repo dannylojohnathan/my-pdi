@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Trilha Staff Engineer</title>
+<meta name="description" content="Trilha pública de estudos de Dannylo Johnathan rumo a Staff Engineer: system design, dados e engenharia de IA.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
@@ -86,6 +87,25 @@ p{margin:0}
 .refs div{border-top:1px solid var(--line);padding-top:8px}
 .refs span{color:var(--soft);display:block;font-size:14px}
 footer{font-size:14px;color:var(--soft)}
+.hero{background:var(--ink);color:var(--bg)}
+.hero .wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px 48px;align-items:center}
+.av{width:clamp(140px,18vw,210px);aspect-ratio:1;border-radius:50%;background:var(--idea);border:6px solid var(--idea);display:grid;place-items:center;overflow:hidden;position:relative;box-shadow:0 0 0 6px color-mix(in srgb,var(--idea) 35%,transparent)}
+.av span{font:800 clamp(44px,6vw,68px)/1 Overpass,sans-serif;color:var(--ideaInk);letter-spacing:-.03em}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero h1{color:var(--bg)}
+.hero .role{font-size:clamp(18px,2vw,21px);font-weight:600;margin-top:10px;max-width:46ch}
+.hero .bio{margin-top:10px;max-width:62ch;color:color-mix(in srgb,var(--bg) 78%,var(--ink))}
+.path{display:flex;flex-wrap:wrap;align-items:center;gap:8px 0;margin-top:20px;font-size:14px}
+.path .st{display:flex;align-items:center;gap:8px;padding:6px 14px;border-radius:20px;border:1.5px solid color-mix(in srgb,var(--bg) 35%,var(--ink));white-space:nowrap}
+.path .st b{font-weight:800}
+.path .st.now{background:var(--bg);color:var(--ink);border-color:var(--bg)}
+.path .st.goal{background:var(--idea);color:var(--ideaInk);border-color:var(--idea)}
+.path i{width:28px;border-top:2px dashed color-mix(in srgb,var(--bg) 45%,var(--ink))}
+.li{display:inline-flex;align-items:center;gap:10px;margin-top:22px;min-height:44px;padding:0 18px;border-radius:10px;background:var(--bg);color:var(--ink);font-weight:700;text-decoration:none}
+.li:hover{background:var(--idea);color:var(--ideaInk)}
+.li:focus-visible{outline:3px solid var(--idea);outline-offset:2px}
+.li svg{width:20px;height:20px;fill:currentColor}
+.trail-title{font-size:clamp(28px,3.6vw,42px)}
 .links{margin-top:14px;font-size:15px}
 .links a,.repo{color:var(--data);font-weight:600;overflow-wrap:anywhere}
 .ed{margin-top:10px}
@@ -96,14 +116,30 @@ footer{font-size:14px;color:var(--soft)}
 .who{grid-column:1/-1;font-size:14px;color:var(--soft)}
 .when{font-weight:700;color:var(--sd)}
 @media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}.sheet{position:static}}
-@media(max-width:600px){.top{grid-template-columns:minmax(0,1fr)}.terr{grid-template-columns:minmax(0,1fr)}.sheet{padding:18px}}
+@media(max-width:600px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.path i{width:16px}.top{grid-template-columns:minmax(0,1fr)}.terr{grid-template-columns:minmax(0,1fr)}.sheet{padding:18px}}
 </style>
 </head>
 <body>
+<section class="band hero" aria-labelledby="hMe">
+  <div class="wrap">
+    <div class="av" aria-hidden="true"><span>DJ</span><img src="avatar.png" alt="" onerror="this.remove()"></div>
+    <div>
+      <h1 id="hMe">Dannylo Johnathan</h1>
+      <p class="role">Engenheiro de Software Sênior e Tech Lead no Itaú Unibanco</p>
+      <p class="bio">Mais de 10 anos de experiência em engenharia de software, com passagem como engenheiro de software pelo PagBank. Esta página é minha trilha pública de estudos rumo a Staff Engineer: o que estou estudando, o que já entreguei e os repositórios de cada etapa.</p>
+      <div class="path" aria-label="Trajetória">
+        <span class="st">Ex-PagBank</span><i></i>
+        <span class="st now"><b>Hoje</b> Itaú Unibanco</span><i></i>
+        <span class="st goal"><b>Objetivo</b> Staff Engineer</span>
+      </div>
+      <a class="li" href="https://www.linkedin.com/in/dannylo-johnathan-68112982/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>Ver perfil no LinkedIn</a>
+    </div>
+  </div>
+</section>
 <header class="band">
   <div class="wrap top">
     <div>
-      <h1>Trilha Staff: system design, dados e engenharia de IA</h1>
+      <h2 class="trail-title">Trilha Staff: system design, dados e engenharia de IA</h2>
       <p class="lead">Um PDI em três territórios percorridos em ordem, e um cume: 20 estações em cerca de 49 semanas, com 6 horas de estudo por semana. Cada estação tem um caminho para estudar e uma atividade que prova o aprendizado. Os dois primeiros territórios preparam a base que o sistema de IA vai usar.</p>
       <div class="links" id="links"></div>
     </div>
